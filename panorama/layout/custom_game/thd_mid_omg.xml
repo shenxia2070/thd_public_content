@@ -11,9 +11,26 @@
             <Button id="MidOmgNormal" class="MidOmgModeButton"><Label text="普通模式" /></Button>
             <Button id="MidOmgEnabled" class="MidOmgModeButton"><Label text="OMG4+2" /></Button>
             <Button id="MidOmgDeveloper" class="MidOmgModeButton Hidden"><Label text="开发者模式（BP 各 5 秒）" /></Button>
+            <Button id="MidOmgNormalBot" class="MidOmgModeButton Hidden"><Label text="人机设置" /></Button>
             <Button id="MidOmgNativeSkills" class="MidOmgModeButton Hidden"><Label /></Button>
             <Button id="MidOmgStart" class="MidOmgModeButton Hidden"><Label text="开始游戏" /></Button>
             <Button id="MidOmgClose" class="MidOmgModeButton"><Label text="关闭" /></Button>
+        </Panel>
+        <Panel id="MidOmgBotSettings" class="MidOmgBox MidOmgMode Hidden">
+            <Label class="MidOmgTitle" text="人机设置" />
+            <Panel class="MidOmgBotRow">
+                <Label class="MidOmgBotTeam" text="天辉" />
+                <Button id="MidOmgBotRadiantMinus" class="MidOmgModeButton MidOmgBotStep"><Label text="−" /></Button>
+                <Label id="MidOmgBotRadiantCount" class="MidOmgBotCount" />
+                <Button id="MidOmgBotRadiantPlus" class="MidOmgModeButton MidOmgBotStep"><Label text="+" /></Button>
+            </Panel>
+            <Panel class="MidOmgBotRow">
+                <Label class="MidOmgBotTeam" text="夜魇" />
+                <Button id="MidOmgBotDireMinus" class="MidOmgModeButton MidOmgBotStep"><Label text="−" /></Button>
+                <Label id="MidOmgBotDireCount" class="MidOmgBotCount" />
+                <Button id="MidOmgBotDirePlus" class="MidOmgModeButton MidOmgBotStep"><Label text="+" /></Button>
+            </Panel>
+            <Button id="MidOmgBotBack" class="MidOmgModeButton"><Label text="返回" /></Button>
         </Panel>
         <Button id="MidOmgReopen" class="MidOmgModeButton MidOmgReopen Hidden"><Label text="中路模式" /></Button>
         <Panel id="MidOmgDraft" class="MidOmgDraft Hidden" hittest="false">

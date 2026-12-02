@@ -48,6 +48,42 @@
     background-color: #264d48;
 }
 
+.MidOmgBotRow {
+    width: 100%;
+    margin-top: 6px;
+    flow-children: right;
+}
+
+.MidOmgBotTeam {
+    width: fill-parent-flow(1.0);
+    vertical-align: center;
+    color: #e7edf0;
+    font-size: 17px;
+}
+
+.MidOmgBotCount {
+    width: 58px;
+    text-align: center;
+    vertical-align: center;
+    color: #e7edf0;
+    font-size: 17px;
+}
+
+.MidOmgBotStep {
+    width: 38px;
+    height: 36px;
+    padding: 0px;
+    margin-top: 0px;
+}
+
+.MidOmgBotStep Label {
+    vertical-align: center;
+}
+
+.MidOmgBotStep:disabled {
+    opacity: 0.4;
+}
+
 .MidOmgDraft {
     width: 94%;
     max-width: 1545px;
@@ -331,6 +367,15 @@
 .MidOmgHeroButton Image {
     width: 100%;
     height: 100%;
+}
+
+.MidOmgCandidateStatus {
+    horizontal-align: center;
+    vertical-align: top;
+    background-color: #111111f2;
+    color: white;
+    font-size: 13px;
+    padding: 1px 2px;
 }
 
 .MidOmgGrid .MidOmgIconButton.Blocked {

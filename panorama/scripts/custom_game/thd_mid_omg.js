@@ -9,6 +9,7 @@
     var draft = $("#MidOmgDraft");
     var granted = $("#MidOmgGranted");
     var collapsed = false;
+    var botSettingsOpen = false;
     var state = {};
     var extraButtons = [];
     var hudCollapsed = false;
@@ -264,6 +265,9 @@
             if (option.action) sendDraft(option.action, category, index, option.target);
         };
         option.panel = category === "hero" ? heroIcon(row, name, activate) : makeIcon(row, name, activate);
+        option.status = label(option.panel, "", "MidOmgCandidateStatus");
+        option.status.hittest = false;
+        show(option.status, false);
         return option;
     }
 
@@ -304,12 +308,19 @@
                 }
                 var chosen = (ally.selection || {})[category] === name;
                 var taken = (state.taken || {})[name];
-                var blocked = selecting && ((column.blocked || {})[category] === name
-                    || (category === "hero" && taken !== undefined && Number(taken) !== Number(ally.player)));
+                var bannedByOpponent = selecting && (column.blocked || {})[category] === name;
+                var pickedByOther = selecting && category === "hero"
+                    && taken !== undefined && Number(taken) !== Number(ally.player);
+                var blocked = bannedByOpponent || pickedByOther;
                 option.action = blocked ? null : action;
                 option.target = ally.player;
                 var selected = chosen && selecting;
                 var dimmed = blocked || (chosen && !selecting);
+                var status = bannedByOpponent ? "对手禁用" : pickedByOther ? "已被选走" : dimmed ? "已禁对手" : "";
+                if (option.status.text !== status) {
+                    option.status.text = status;
+                    show(option.status, status !== "");
+                }
                 if (option.selected !== selected) {
                     option.selected = selected;
                     option.panel.SetHasClass("Selected", selected);
@@ -360,8 +371,8 @@
         var reveal = state.phase === "reveal";
         $("#MidOmgDraftTitle").text = reveal ? "决策时间" : state.phase === "ban" ? "BAN人时间" : "选人时间";
         $("#MidOmgDraftHint").text = reveal || state.slot === undefined ? ""
-            : state.phase === "ban" ? "各禁用一项给对位对手。点击队友候选可提出建议。"
-                : "各选一项。点击队友候选可提出建议。";
+            : state.phase === "ban" ? "每类可禁用一项。禁用仅对对位对手生效。点击队友候选可提出建议。"
+                : "各选一项。灰色候选会标注禁用或已选原因。点击队友候选可提出建议。";
         var indices = Object.keys(state.board).sort(function (a, b) { return Number(a) - Number(b); });
         Object.keys(cards).forEach(function (key) {
             if (indices.indexOf(key) >= 0) return;
@@ -546,17 +557,27 @@
         return state.phase === "setup" && Number(state.host) === 1;
     }
 
+    function renderBotRow(side, count, capacity) {
+        var prefix = "#MidOmgBot" + side;
+        $(prefix + "Count").text = count + " / " + capacity;
+        $(prefix + "Minus").enabled = count > 0;
+        $(prefix + "Plus").enabled = count < capacity;
+    }
+
     function render() {
         updateNativeStrategy();
         var setup = state.phase === "setup";
         var canChoose = canChooseMode();
-        show(mode, setup && (!canChoose || !collapsed));
+        var omgEnabled = Number(state.enabled) === 1;
+        var canAdjustBots = canChoose && !omgEnabled && state.radiantBotLimit !== undefined;
+        if (!canAdjustBots) botSettingsOpen = false;
+        show(mode, setup && !botSettingsOpen && (!canChoose || !collapsed));
+        show($("#MidOmgBotSettings"), botSettingsOpen);
         show(reopen, canChoose && collapsed);
         reopen.enabled = canChoose;
         $("#MidOmgClose").enabled = canChoose;
         var normalButton = $("#MidOmgNormal");
         var omgButton = $("#MidOmgEnabled");
-        var omgEnabled = Number(state.enabled) === 1;
         normalButton.enabled = canChoose;
         normalButton.SetHasClass("Selected", !omgEnabled);
         omgButton.enabled = canChoose;
@@ -566,6 +587,17 @@
         show(developerButton, setup && Number(state.showDeveloper) === 1);
         developerButton.enabled = canChoose && Number(state.canDevelop) === 1;
         developerButton.SetHasClass("Selected", developerMode);
+        var normalBot = $("#MidOmgNormalBot");
+        show(normalBot, setup && !omgEnabled);
+        normalBot.enabled = canAdjustBots;
+        var radiantBots = Number(state.radiantBots) || 0;
+        var direBots = Number(state.direBots) || 0;
+        normalBot.SetHasClass("Selected", radiantBots + direBots > 0);
+        normalBot.GetChild(0).text = "人机设置（天辉 " + radiantBots + " · 夜魇 " + direBots + "）";
+        if (botSettingsOpen) {
+            renderBotRow("Radiant", radiantBots, Number(state.radiantBotLimit));
+            renderBotRow("Dire", direBots, Number(state.direBotLimit));
+        }
         var nativeButton = $("#MidOmgNativeSkills");
         var nativeSkills = Number(state.nativeSkills) === 1;
         show(nativeButton, setup && omgEnabled);
@@ -594,6 +626,25 @@
     $("#MidOmgNormal").SetPanelEvent("onactivate", function () { sendMode("normal"); });
     $("#MidOmgEnabled").SetPanelEvent("onactivate", function () { sendMode("omg"); });
     $("#MidOmgDeveloper").SetPanelEvent("onactivate", function () { sendMode("developer"); });
+    $("#MidOmgNormalBot").SetPanelEvent("onactivate", function () {
+        if (!canChooseMode() || Number(state.enabled) !== 0 || state.radiantBotLimit === undefined) return;
+        botSettingsOpen = true;
+        render();
+    });
+    $("#MidOmgBotBack").SetPanelEvent("onactivate", function () {
+        botSettingsOpen = false;
+        render();
+    });
+    [["Radiant", 2], ["Dire", 3]].forEach(function (team) {
+        [["Minus", -1], ["Plus", 1]].forEach(function (step) {
+            $("#MidOmgBot" + team[0] + step[0]).SetPanelEvent("onactivate", function () {
+                if (!botSettingsOpen || !canChooseMode() || Number(state.enabled) !== 0) return;
+                GameEvents.SendCustomGameEventToServer("thd_mid_omg_mode", {
+                    mode: "normalBotAdjust", team: team[1], delta: step[1]
+                });
+            });
+        });
+    });
     $("#MidOmgNativeSkills").SetPanelEvent("onactivate", function () { sendMode("nativeSkills"); });
     $("#MidOmgStart").SetPanelEvent("onactivate", function () { sendMode("start"); });
     $("#MidOmgClose").SetPanelEvent("onactivate", function () {
