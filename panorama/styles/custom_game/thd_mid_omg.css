@@ -374,20 +374,9 @@
     border-color: #888;
 }
 
-.MidOmgSwapButton Label, .MidOmgSwapName {
+.MidOmgSwapButton Label {
     color: #c0c0c0;
     font-size: 14px;
-}
-
-.MidOmgSwapRequest {
-    width: 100%;
-    flow-children: right;
-}
-
-.MidOmgSwapName {
-    width: fill-parent-flow(1);
-    vertical-align: center;
-    text-overflow: shrink;
 }
 
 .MidOmgKeyField {

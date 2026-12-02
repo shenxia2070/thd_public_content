@@ -330,17 +330,12 @@
         button.SetPanelEvent("onactivate", function () { sendDraft("swap", "", 0, target); });
     }
 
-    function swapControls(card, member, own, incoming) {
-        if (state.slot === undefined) return;
-        if (own) {
-            incoming.forEach(function (pid) {
-                var row = addPanel("Panel", card, "MidOmgSwapRequest");
-                label(row, playerName(pid) + " 发起交换", "MidOmgSwapName");
-                swapButton(row, "同意交换", pid);
-            });
-        } else if (member && member.outgoing !== undefined) {
-            swapButton(card, Number(member.outgoing) === 1 ? "取消交换" : "交换位置", member.player);
-        }
+    function swapControls(card, member) {
+        if (state.slot === undefined || member.outgoing === undefined) return;
+        var text = "交换席位";
+        if (Number(member.incoming) === 1) text = "同意交换";
+        else if (Number(member.outgoing) === 1) text = "取消交换";
+        swapButton(card, text, member.player);
     }
 
     function createCard(board) {
@@ -373,9 +368,6 @@
             cards[key].panel.DeleteAsync(0);
             delete cards[key];
         });
-        var incoming = indices.map(function (key) { return state.board[key].ally; })
-            .filter(function (ally) { return ally && Number(ally.incoming) === 1; })
-            .map(function (ally) { return ally.player; });
         indices.forEach(function (key) {
             var column = state.board[key];
             var own = state.slot !== undefined && Number(state.slot) === Number(key);
@@ -387,18 +379,14 @@
             updateIdentity(entry.enemy, column.enemy);
             show(entry.candidates, !reveal);
             show(entry.enemyPreview.row, reveal);
-            show(entry.swaps, !reveal);
-            if (reveal) {
-                updatePreview(entry.enemyPreview, column.enemy && column.enemy.selection);
-                return;
-            }
-            updateCandidates(entry, column, own);
+            if (reveal) updatePreview(entry.enemyPreview, column.enemy && column.enemy.selection);
+            else updateCandidates(entry, column, own);
             var member = column.ally || {};
-            var swapSignature = JSON.stringify([state.slot, own, member.player, member.outgoing, own ? incoming : null]);
+            var swapSignature = JSON.stringify([state.slot, member.player, member.incoming, member.outgoing]);
             if (entry.swapSignature !== swapSignature) {
                 entry.swapSignature = swapSignature;
                 entry.swaps.RemoveAndDeleteChildren();
-                swapControls(entry.swaps, column.ally, own, incoming);
+                swapControls(entry.swaps, member);
             }
         });
     }
