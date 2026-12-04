@@ -154,20 +154,29 @@
     function createIdentity(parent, opposing) {
         var row = addPanel("Panel", parent, "MidOmgIdentity");
         row.SetHasClass("Opposing", opposing);
-        return { row: row, name: label(row, "", "MidOmgPlayerName") };
+        var connection = label(row, "", "MidOmgSeatConnection");
+        connection.hittest = false;
+        show(connection, false);
+        return { row: row, connection: connection, name: label(row, "", "MidOmgPlayerName") };
     }
 
     function updateIdentity(view, member) {
         var pid = member ? member.player : undefined;
         var name = playerName(pid);
         if (view.name.text !== name) view.name.text = name;
+        var connection = member && member.connection;
+        var reconnecting = connection === "reconnecting";
+        var disconnected = connection === "disconnected";
+        view.connection.text = reconnecting ? "正在重连" : disconnected ? "已掉线" : "";
+        view.connection.SetHasClass("Reconnecting", reconnecting);
+        show(view.connection, reconnecting || disconnected);
         var id = steamId(pid);
         if (view.steamid === id) return;
         view.steamid = id;
         if (id) {
             if (!view.avatar) {
                 view.avatar = addAvatar(view.row, id, "MidOmgSeatAvatar");
-                view.row.MoveChildBefore(view.avatar, view.name);
+                view.row.MoveChildBefore(view.avatar, view.connection);
             } else {
                 view.avatar.steamid = id;
             }
@@ -604,9 +613,6 @@
         nativeButton.enabled = canChoose && omgEnabled;
         nativeButton.SetHasClass("Selected", nativeSkills);
         nativeButton.GetChild(0).text = nativeSkills ? "DOTA2 原生技能乱入：开" : "DOTA2 原生技能乱入：关";
-        var startButton = $("#MidOmgStart");
-        show(startButton, setup && Number(state.showStart) === 1);
-        startButton.enabled = canChoose && Number(state.canStart) === 1;
 
         var canDraft = ["ban", "pick", "reveal"].indexOf(state.phase) >= 0 && state.board;
         show(draft, !!canDraft);
@@ -646,7 +652,6 @@
         });
     });
     $("#MidOmgNativeSkills").SetPanelEvent("onactivate", function () { sendMode("nativeSkills"); });
-    $("#MidOmgStart").SetPanelEvent("onactivate", function () { sendMode("start"); });
     $("#MidOmgClose").SetPanelEvent("onactivate", function () {
         if (!canChooseMode()) return;
         collapsed = true;

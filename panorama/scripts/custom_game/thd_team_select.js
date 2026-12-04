@@ -8,6 +8,7 @@ var g_TeamPanels = [];
 var g_PlayerPanels = [];
 
 var g_TEAM_SPECATOR = 1;
+var g_IsMid = Game.GetMapInfo().map_name === "maps/mid.vpk";
 
 //--------------------------------------------------------------------------------------------------
 // Handeler for when the unssigned players panel is clicked that causes the player to be reassigned
@@ -24,6 +25,12 @@ function OnLeaveTeamPressed()
 //--------------------------------------------------------------------------------------------------
 function OnLockAndStartPressed()
 {
+	if ( g_IsMid )
+	{
+		GameEvents.SendCustomGameEventToServer( "thd_mid_omg_mode", { mode: "start" } );
+		return;
+	}
+
 	// Don't allow a forced start if there are unassigned players
 	if ( Game.GetUnassignedPlayerIDs().length > 0  )
 		return;
@@ -44,6 +51,8 @@ function OnLockAndStartPressed()
 //--------------------------------------------------------------------------------------------------
 function OnCancelAndUnlockPressed()
 {
+	if ( g_IsMid ) return;
+
 	// Unlock the team selection, allowing the players to change teams again
 	Game.SetTeamSelectionLocked( false );
 
@@ -272,6 +281,31 @@ function UpdateTimer()
 	
 	var mapInfo = Game.GetMapInfo();
 	$( "#MapInfo" ).SetDialogVariable( "map_name", mapInfo.map_display_name );
+
+	if ( g_IsMid )
+	{
+		var mid = CustomNetTables.GetTableValue( "react_table", "mid_omg_" + Game.GetLocalPlayerID() );
+		var setup = mid && mid.phase === "setup";
+		var host = setup && Number( mid.host ) === 1;
+		var remaining = setup ? Math.max( 0, Math.ceil( mid.deadline - gameTime ) ) : 0;
+		var unassigned = setup ? Number( mid.unassigned ) || 0 : 0;
+		var timer = $( "#StartGameCountdownTimer" );
+		timer.SetDialogVariableInt( "countdown_timer_seconds", remaining );
+		timer.SetHasClass( "countdown_active", !!setup );
+		timer.SetHasClass( "countdown_inactive", !setup );
+		timer.SetHasClass( "auto_start", true );
+		timer.SetHasClass( "forced_start", false );
+		$( "#TimerLabelAutoStart" ).text = unassigned > 0 ? "未分队 " + unassigned + " 人" :
+			( remaining > 0 ? "准备时间" : "等房主开始" );
+		$.GetContextPanel().SetHasClass( "player_has_host_privileges", !!host );
+		var start = $( "#LockAndStartButton" );
+		start.visible = !!host;
+		start.enabled = !!host && Number( mid.canStart ) === 1;
+		start.GetChild( 0 ).text = setup && Number( mid.enabled ) === 1 ? "开始 BP" : "开始游戏";
+		$( "#CancelAndUnlockButton" ).visible = false;
+		$.Schedule( 0.1, UpdateTimer );
+		return;
+	}
 
 	if ( transitionTime >= 0 )
 	{

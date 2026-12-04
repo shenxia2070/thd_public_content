@@ -13,7 +13,6 @@
             <Button id="MidOmgDeveloper" class="MidOmgModeButton Hidden"><Label text="开发者模式（BP 各 5 秒）" /></Button>
             <Button id="MidOmgNormalBot" class="MidOmgModeButton Hidden"><Label text="人机设置" /></Button>
             <Button id="MidOmgNativeSkills" class="MidOmgModeButton Hidden"><Label /></Button>
-            <Button id="MidOmgStart" class="MidOmgModeButton Hidden"><Label text="开始游戏" /></Button>
             <Button id="MidOmgClose" class="MidOmgModeButton"><Label text="关闭" /></Button>
         </Panel>
         <Panel id="MidOmgBotSettings" class="MidOmgBox MidOmgMode Hidden">
