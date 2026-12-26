@@ -1,0 +1,25 @@
+<root>
+    <styles>
+        <include src="file://{resources}/styles/custom_game/thd_mid_neutral.css" />
+    </styles>
+    <scripts>
+        <include src="file://{resources}/scripts/custom_game/thd_mid_neutral.js" />
+    </scripts>
+    <Panel class="MidNeutralRoot" hittest="false">
+        <Button class="MidNeutralButton" id="MidNeutralToggle"><Label id="MidNeutralBalance" /></Button>
+        <Panel id="MidNeutralPicker" class="MidNeutralPicker">
+            <Panel class="MidNeutralHeader">
+                <Label id="MidNeutralTitle" />
+                <Button class="MidNeutralButton" id="MidNeutralClose"><Label text="关闭" /></Button>
+            </Panel>
+            <Label class="MidNeutralSection" text="宝物" />
+            <Panel class="MidNeutralOptions" id="MidNeutralArtifacts" />
+            <Label class="MidNeutralSection" text="附魔" />
+            <Panel class="MidNeutralOptions" id="MidNeutralEnhancements" />
+            <Panel class="MidNeutralHeader">
+                <Label id="MidNeutralMessage" />
+                <Button class="MidNeutralButton" id="MidNeutralCraft"><Label text="打造" /></Button>
+            </Panel>
+        </Panel>
+    </Panel>
+</root>

@@ -316,16 +316,12 @@
                     }
                 }
                 var chosen = (ally.selection || {})[category] === name;
-                var taken = (state.taken || {})[name];
                 var bannedByOpponent = selecting && (column.blocked || {})[category] === name;
-                var pickedByOther = selecting && category === "hero"
-                    && taken !== undefined && Number(taken) !== Number(ally.player);
-                var blocked = bannedByOpponent || pickedByOther;
-                option.action = blocked ? null : action;
+                option.action = bannedByOpponent ? null : action;
                 option.target = ally.player;
                 var selected = chosen && selecting;
-                var dimmed = blocked || (chosen && !selecting);
-                var status = bannedByOpponent ? "对手禁用" : pickedByOther ? "已被选走" : dimmed ? "已禁对手" : "";
+                var dimmed = bannedByOpponent || (chosen && !selecting);
+                var status = bannedByOpponent ? "对手禁用" : dimmed ? "已禁对手" : "";
                 if (option.status.text !== status) {
                     option.status.text = status;
                     show(option.status, status !== "");
